@@ -17,12 +17,10 @@
    */
   import { onMount } from "svelte";
   import { navigation } from "../data";
-  import Icon from "@iconify/svelte";
+  import { Menu, Moon, Sun, X } from "@lucide/svelte";
   import LogoMark from "./LogoMark.svelte";
 
   // ── Reactive state ──
-  /** Whether the page has been scrolled (currently unused for styling). */
-  let isScrolled = $state(false);
   /** Currently visible section id — drives active nav highlighting. */
   let activeSection = $state("");
   /** Mobile menu open/closed state. */
@@ -37,11 +35,6 @@
     theme = stored === "light" || stored === "dark"
       ? stored
       : document.documentElement.classList.contains("dark") ? "dark" : "light";
-
-    // Track scroll position (for potential shadow/bg changes)
-    const handleScroll = () => (isScrolled = window.scrollY > 0);
-    window.addEventListener("scroll", handleScroll);
-    handleScroll(); // set initial value
 
     // ── IntersectionObserver: track which section is visible ──
     // Extracts section ids from navigation data (e.g. "#greens" → "greens")
@@ -69,10 +62,7 @@
     });
 
     // Cleanup on unmount
-    return () => {
-      window.removeEventListener("scroll", handleScroll);
-      observer.disconnect();
-    };
+    return () => observer.disconnect();
   });
 
   // ── Theme effect: apply to <html> and persist to localStorage ──
@@ -103,7 +93,7 @@
 >
   <div class="mx-auto flex h-full max-w-7xl items-center justify-between gap-6 px-4 sm:px-6 lg:px-8">
     <!-- Logo: clickable link to top of page -->
-    <a href="/#home" class="flex items-center gap-3">
+    <a href="#home" class="flex items-center gap-3">
       <LogoMark size={32} />
       <span class="text-xl font-semibold text-primary">Травы – Приправы</span>
     </a>
@@ -140,11 +130,11 @@
       >
         <!-- Sun icon: visible in dark mode (click to switch to light) -->
         <span class="theme-icon {theme === 'light' ? 'theme-icon-hidden' : ''}">
-          <Icon icon="lucide:sun" width="16" height="16" />
+          <Sun size={16} />
         </span>
         <!-- Moon icon: visible in light mode (click to switch to dark) -->
         <span class="theme-icon {theme === 'dark' ? 'theme-icon-hidden' : ''}">
-          <Icon icon="lucide:moon" width="16" height="16" />
+          <Moon size={16} />
         </span>
       </button>
 
@@ -160,9 +150,14 @@
       <button
         onclick={() => (mobileOpen = !mobileOpen)}
         class="flex size-9 items-center justify-center rounded-full border lg:hidden"
+        aria-expanded={mobileOpen}
         aria-label="Menu"
       >
-        <Icon icon={mobileOpen ? "lucide:x" : "lucide:menu"} width="20" height="20" />
+        {#if mobileOpen}
+          <X size={20} />
+        {:else}
+          <Menu size={20} />
+        {/if}
       </button>
     </div>
   </div>

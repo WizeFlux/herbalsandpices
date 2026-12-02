@@ -18,7 +18,7 @@
    * Rendered with client:visible (hydrates when scrolled into view).
    */
   import { asset, type CatalogItem } from "../data";
-  import Icon from "@iconify/svelte";
+  import { ChevronLeft, ChevronRight } from "@lucide/svelte";
 
   /** Product data — name, type, description, image array. */
   interface Props {
@@ -75,7 +75,7 @@
         class="absolute left-2 top-1/2 z-10 flex size-8 -translate-y-1/2 items-center justify-center rounded-full border border-primary/30 bg-background/60 text-foreground backdrop-blur-sm transition-all duration-200 hover:border-primary hover:bg-primary hover:text-primary-foreground"
         aria-label="Previous image"
       >
-        <Icon icon="lucide:chevron-left" width="16" height="16" />
+        <ChevronLeft size={16} />
       </button>
 
       <!-- Right arrow: next image -->
@@ -84,7 +84,7 @@
         class="absolute right-2 top-1/2 z-10 flex size-8 -translate-y-1/2 items-center justify-center rounded-full border border-primary/30 bg-background/60 text-foreground backdrop-blur-sm transition-all duration-200 hover:border-primary hover:bg-primary hover:text-primary-foreground"
         aria-label="Next image"
       >
-        <Icon icon="lucide:chevron-right" width="16" height="16" />
+        <ChevronRight size={16} />
       </button>
 
       <!-- Dot indicators: show total images and current position.

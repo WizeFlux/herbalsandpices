@@ -14,7 +14,7 @@
  * Links use plain <a href> (not smooth scroll — footer links are
  * less critical and native anchor jump is fine).
  */
-import { footerLinks } from "../data";
+import { navigation } from "../data";
 import Logo from "./Logo.astro";
 
 /** Current year for copyright text. */
@@ -27,14 +27,14 @@ const year = new Date().getFullYear();
     class="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-4 max-md:flex-col sm:px-6 sm:py-6 md:gap-6 md:py-8"
   >
     <!-- Logo + site name (clickable link to top) -->
-    <a href="/#home" class="flex items-center gap-3">
+    <a href="#home" class="flex items-center gap-3">
       <Logo />
       <span class="text-xl font-semibold text-primary">Травы – Приправы</span>
     </a>
 
     <!-- Navigation links (mirrors header nav) -->
     <div class="flex items-center gap-5 whitespace-nowrap">
-      {footerLinks.map((item) => (
+      {navigation.map((item) => (
         <a
           href={item.href}
           class="text-base text-foreground transition-colors hover:text-primary"
@@ -46,7 +46,7 @@ const year = new Date().getFullYear();
 
     <!-- Copyright notice -->
     <p class="text-center text-balance text-muted-foreground">
-      ©{year} <a href="/#home" class="hover:underline">Wizeflux</a>, Made with ❤️
+      ©{year} <a href="#home" class="hover:underline">Wizeflux</a>, Made with ❤️
     </p>
   </div>
 </footer>

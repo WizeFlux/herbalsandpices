@@ -187,45 +187,28 @@
  * with diagonal color edges, accent lines at boundaries,
  * and responsive vertical spacing.
  *
- * KEY INSIGHT: nth-of-type counts only <section> elements, ignoring
- * <astro-island> wrappers that Svelte client:load/visible injects.
- *
- * Architecture:
- * - ::before = background band with diagonal edges via clip-path
- *   (no skewY — clip-path gives precise control, no gaps)
- * - ::after  = accent line at top of section (diagonal, via skewY)
- * - Content  = z-index: 1 (above both pseudo-elements)
- *
- * Diagonal direction:
- * - Odd sections:  ascending  (left low, right high)
- * - Even sections: descending (left high, right low)
- *
- * The ::before extends 4rem below the section to fill the triangular
- * gap at the top of the NEXT section (where its diagonal edge
- * doesn't cover). The next section's ::before sits on top (later
- * in DOM), so the visible color boundary is the next section's
- * diagonal top edge.
- *
- * The accent line (::after) is at top: 0 of each section, matching
- * the diagonal direction. It sits on the color boundary.
+ * Each section draws its incoming boundary using shared edge coordinates.
  * ────────────────────────────────────────────────────────────── */
 
-/* Base section: relative positioning, clip overflow.
-   Odd sections: skewY(-2deg) pushes boundary up into previous section,
-   so their own padding is intact. Base padding.
-   Even sections: skewY(2deg) pushes boundary down into own area,
-   eating top padding. Extra padding to compensate. */
-main > section {
-  position: relative;
-  padding-block: calc(var(--section-py) + 2rem);
-  overflow-x: clip;
+/* ── Diagonal edge offset (4rem = 64px on desktop) ──
+   Controls the steepness of the diagonal. Larger = more visible
+   diagonal but needs more padding compensation. */
+:root {
+  --skew-offset: 2rem;
+}
+@media (min-width: 768px) {
+  :root { --skew-offset: 3rem; }
+}
+@media (min-width: 1024px) {
+  :root { --skew-offset: 4rem; }
 }
 
-/* Even (dark) sections: extra padding because skewY(2deg) eats
-   into both top (boundary drops on right) and bottom (next odd
-   section's skewY(-2deg) pushes up into this section). */
-main > section:nth-of-type(even) {
-  padding-block: calc(var(--section-py) + 4rem);
+/* Base section: relative positioning, uniform padding, clip overflow. */
+main > section {
+  position: relative;
+  isolation: isolate;
+  padding-block: calc(var(--section-py) + var(--skew-offset));
+  overflow-x: clip;
 }
 
 /* Content sits above the background */
@@ -240,77 +223,48 @@ main > section > astro-island {
   display: contents;
 }
 
-/* ── Background band with diagonal edges (skewY, no clip-path) ──
-   skewY rotates the entire ::before. The top edge becomes diagonal.
-   transform-origin: top left — anchors at top so bottom moves.
-   No gaps because the rectangle covers the full area when skewed
-   (unlike clip-path which cuts triangles). */
-main > section::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: -2%;
-  right: -2%;
-  z-index: -2;
-  pointer-events: none;
-  transform-origin: top left;
-}
-
-/* Odd: ascending (left low, right high) — negative skew lifts right */
-main > section:nth-of-type(odd)::before {
-  background: var(--background);
-  transform: skewY(-2deg);
-}
-
-/* Even: descending (left high, right low) — positive skew drops right */
-main > section:nth-of-type(even)::before {
+main > section {
+  --section-fill: var(--background);
+  --edge-left: var(--skew-offset);
+  --edge-right: 0px;
   background: var(--muted);
-  transform: skewY(2deg);
 }
 
-/* First section: no skew (flat top boundary with header) */
-main > section:first-of-type::before {
-  transform: none;
+main > section:nth-of-type(even) {
+  --section-fill: var(--muted);
+  --edge-left: 0px;
+  --edge-right: var(--skew-offset);
+  background: var(--background);
 }
 
-/* Last section: keep diagonal (footer has its own border, but
-   the top boundary with the previous section should be diagonal) */
-main > section:last-of-type::before {
-  /* inherits skewY from nth-of-type(odd) — no override needed */
-}
-
-/* ── Accent line at the top of each section ──
-   Uses skewY border-top, matching ::before direction.
-   Same angle, same transform-origin. */
-:root {
-  --accent-line-color: color-mix(in oklch, var(--primary) 20%, transparent);
-}
-
+main > section::before,
 main > section::after {
   content: "";
   position: absolute;
-  top: 0;
-  left: -2%;
-  right: -2%;
-  height: 0;
-  z-index: -1;
+  inset: 0;
   pointer-events: none;
-  border-top: 1px solid var(--accent-line-color);
-  transform-origin: top left;
 }
 
-/* Odd: ascending — matches ::before skewY(-2deg) */
-main > section:nth-of-type(odd)::after {
-  transform: skewY(-2deg);
+main > section::before {
+  z-index: -2;
+  background: var(--section-fill);
+  clip-path: polygon(0 var(--edge-left), 100% var(--edge-right), 100% 100%, 0 100%);
 }
 
-/* Even: descending — matches ::before skewY(2deg) */
-main > section:nth-of-type(even)::after {
-  transform: skewY(2deg);
+main > section::after {
+  z-index: -1;
+  height: calc(var(--skew-offset) + 1px);
+  background: color-mix(in oklch, var(--primary) 20%, transparent);
+  clip-path: polygon(
+    0 var(--edge-left), 100% var(--edge-right),
+    100% calc(var(--edge-right) + 1px), 0 calc(var(--edge-left) + 1px)
+  );
 }
 
-/* First section: no accent line at top */
+main > section:first-of-type {
+  --edge-left: 0px;
+}
+
 main > section:first-of-type::after {
   display: none;
 }
@@ -338,7 +292,7 @@ main > section:nth-of-type(even) article {
  *
  * Used in Header.svelte:
  *   <span class="theme-icon {theme === 'light' ? 'theme-icon-hidden' : ''}">
- *     <Icon icon="lucide:sun" />
+ *     <Sun />
  *   </span>
  * ────────────────────────────────────────────────────────────── */
 @keyframes theme-icon-spin {

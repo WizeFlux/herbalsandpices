@@ -12,8 +12,4 @@ export const site = {
   /** Meta description for SEO and social sharing. */
   description:
     "Зелень, которая вдохновляет шефов. Свежие травы и микрозелень с фермы в Шерегеше.",
-  /** Canonical site URL (for Open Graph and structured data). */
-  url: "https://wizeflux.github.io",
-  /** GitHub Pages subpath — must match `base` in astro.config.mjs. */
-  basePath: "/herbalsandpices",
 } as const;

@@ -20,7 +20,9 @@
    */
   import { onMount } from "svelte";
   import { testimonials, asset } from "../data";
-  import Icon from "@iconify/svelte";
+  import { ChevronLeft, ChevronRight, Star } from "@lucide/svelte";
+
+  const halfStarId = $props.id();
 
   // ── DOM references ──
   /** The scrollable card container. */
@@ -76,6 +78,14 @@
 
 <!-- ── Testimonials layout: heading (left) + card strip (right) ──
      Stacks vertically on small screens, side-by-side on sm+. -->
+<svg width="0" height="0" class="absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id={halfStarId}>
+      <stop offset="50%" stop-color="#eab308" />
+      <stop offset="50%" stop-color="transparent" />
+    </linearGradient>
+  </defs>
+</svg>
 <div class="mx-auto flex max-w-7xl gap-12 px-4 max-sm:flex-col sm:items-center sm:gap-16 sm:px-6 lg:gap-24 lg:px-8">
     <!-- ── Left panel: badge, heading, description, nav buttons ── -->
     <div class="space-y-4 sm:w-1/2 lg:w-1/3">
@@ -95,7 +105,7 @@
           class="flex size-9 items-center justify-center rounded-full bg-primary text-primary-foreground transition-opacity disabled:bg-primary/10 disabled:text-primary disabled:opacity-100"
           aria-label="Previous"
         >
-          <Icon icon="lucide:chevron-left" width="20" height="20" />
+          <ChevronLeft size={20} />
         </button>
         <button
           onclick={() => scrollBy(1)}
@@ -103,7 +113,7 @@
           class="flex size-9 items-center justify-center rounded-full bg-primary text-primary-foreground transition-opacity disabled:bg-primary/10 disabled:text-primary disabled:opacity-100"
           aria-label="Next"
         >
-          <Icon icon="lucide:chevron-right" width="20" height="20" />
+          <ChevronRight size={20} />
         </button>
       </div>
     </div>
@@ -131,31 +141,14 @@
               <h4 class="flex-1 font-medium">{t.name}</h4>
             </div>
 
-            <!-- ── Star rating: 5 stars, supports full/half/empty ──
-                 For half stars, a hidden <svg> with a linearGradient
-                 is rendered. The gradient ID uses the reviewer's name
-                 (spaces removed) to avoid collisions. -->
             <div class="flex gap-0.5">
               {#each stars(t.rating) as starType}
                 {@const fillColor = starType === "empty" ? "#d1d5db" : "#eab308"}
-                <Icon
-                  icon="lucide:star"
-                  width="24"
-                  height="24"
-                  style="color: {fillColor}; fill: {starType === 'full' ? fillColor : starType === 'half' ? 'url(#half-' + t.name.replace(/\\s/g, '') + ')' : 'none'};"
+                <Star
+                  size={24}
+                  color={fillColor}
+                  fill={starType === "half" ? `url(#${halfStarId})` : starType === "full" ? fillColor : "none"}
                 />
-                {#if starType === "half"}
-                  <!-- Gradient definition for half-star fill.
-                       50% gold, 50% transparent — left half filled. -->
-                  <svg width="0" height="0">
-                    <defs>
-                      <linearGradient id="half-{t.name.replace(/\\s/g, '')}">
-                        <stop offset="50%" stop-color="#eab308" />
-                        <stop offset="50%" stop-color="transparent" />
-                      </linearGradient>
-                    </defs>
-                  </svg>
-                {/if}
               {/each}
             </div>
 

@@ -18,7 +18,7 @@
 export { site } from "./site";
 
 // ── Navigation ──
-export { navigation, footerLinks } from "./navigation";
+export { navigation } from "./navigation";
 
 // ── Hero carousel ──
 export { heroSlides } from "./hero";

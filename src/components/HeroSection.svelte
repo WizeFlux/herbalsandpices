@@ -148,7 +148,7 @@
         >
           {#each heroSlides as slide (slide.id)}
             <div class="flex w-full shrink-0 items-center justify-center">
-              <img src={asset(slide.img)} alt={slide.imgAlt} class="size-95 object-contain" loading="lazy" />
+              <img src={asset(slide.img)} alt={slide.imgAlt} class="size-95 max-w-full rounded-full object-cover aspect-square" loading="lazy" />
             </div>
           {/each}
         </div>
@@ -158,14 +158,8 @@
     <!-- ── Bottom row: thumbnail strip + comments ── -->
     <div class="grid grid-cols-1 gap-12 md:gap-y-16 lg:grid-cols-5">
       <!-- Thumbnail strip — horizontally scrollable, auto-centers active item.
-           min-w-0 allows the flex container to shrink within the grid cell.
-           Fade gradients on left/right edges for a polished look. -->
+           min-w-0 allows the flex container to shrink within the grid cell. -->
       <div class="relative w-full min-w-0 max-lg:order-2 lg:col-span-3">
-        <!-- Left edge fade -->
-        <div class="pointer-events-none absolute inset-y-0 left-0 z-10 w-12 bg-gradient-to-r from-background to-transparent"></div>
-        <!-- Right edge fade -->
-        <div class="pointer-events-none absolute inset-y-0 right-0 z-10 w-12 bg-gradient-to-l from-background to-transparent"></div>
-
         <!-- Scrollable thumbnail container.
              scrollbar-width: none hides the scrollbar (Webkit needs
              a separate ::-webkit-scrollbar rule, omitted for brevity).
@@ -190,7 +184,7 @@
                 <PlateFrame class="w-full h-auto" />
               </div>
               <!-- Food image: sits on top of the plate frame -->
-              <img src={asset(slide.img)} alt={slide.imgAlt} class="size-24 relative z-1" loading="lazy" />
+              <img src={asset(slide.img)} alt={slide.imgAlt} class="relative z-1 size-24 rounded-full object-cover" loading="lazy" />
             </button>
           {/each}
         </div>
